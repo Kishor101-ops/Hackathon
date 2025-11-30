@@ -1,0 +1,2430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SLO Tracker - Student & Faculty Portal</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { 
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif; 
+      background: linear-gradient(135deg, #f1f5f7 0%, #d6e2f0 100%); 
+      color: #17202a; 
+      min-height: 100vh; 
+    }
+    :root {
+      --primary: #003366; --primary-2: #004080; --danger: #ff6b6b; --success: #4cc9f0;
+      --warning: #ffc107; --muted: #6c757d; --card: #ffffff; --bg: #f4f4f4; 
+      --shadow: 0 6px 18px rgba(0,51,102,0.1);
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: white; padding: 16px 28px; display: flex; justify-content: space-between; align-items: center;
+      box-shadow: var(--shadow); position: sticky; top: 0; z-index: 100;
+    }
+    .header h1 { margin: 0; font-size: 24px; font-weight: 600; }
+    .header-right { display: flex; gap: 16px; align-items: center; }
+
+    .kl-nav {
+      background-color: var(--primary-2);
+      padding: 0.5rem;
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      box-shadow: 0 2px 10px rgba(0,64,128,0.2);
+    }
+    .kl-nav a {
+      color: white;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 15px;
+      padding: 8px 16px;
+      border-radius: 6px;
+      transition: all 0.3s;
+    }
+    .kl-nav a:hover {
+      background: rgba(255,255,255,0.2);
+      transform: translateY(-1px);
+    }
+
+    .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+    .btn {
+      border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600;
+      font-size: 14px; display: inline-flex; align-items: center; gap: 8px; transition: all 0.3s;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: white; }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(0,51,102,0.3); }
+    .btn-ghost { background: transparent; color: white; border: 1px solid rgba(255,255,255,0.3); }
+    .btn-ghost:hover { background: rgba(255,255,255,0.1); }
+    .btn-success { background: var(--success); color: white; }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-warning { background: var(--warning); color: #212529; }
+
+    .auth-card {
+      background: var(--card); border-radius: 16px; box-shadow: var(--shadow); padding: 40px;
+      max-width: 500px; margin: 60px auto; animation: fadeIn 0.6s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+
+    .auth-tabs { display: flex; border-bottom: 2px solid #eee; margin-bottom: 24px; }
+    .auth-tab {
+      padding: 14px 24px; cursor: pointer; font-weight: 600; color: var(--muted);
+      border: none; background: none; border-bottom: 3px solid transparent; transition: all 0.3s;
+      flex: 1;
+    }
+    .auth-tab:hover { color: var(--primary); }
+    .auth-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    .auth-view { display: none; animation: fadeIn 0.4s ease; }
+    .auth-view.active { display: block; }
+
+    label { display: block; margin: 16px 0 6px; font-weight: 500; font-size: 14px; }
+    input, select, textarea {
+      width: 100%; padding: 12px 14px; border-radius: 10px; border: 1.5px solid #e2e8f0;
+      font-size: 15px; transition: all 0.3s; background: #fafafa;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(0,51,102,0.15);
+    }
+    textarea { resize: vertical; min-height: 80px; }
+
+    .grid { display: grid; grid-template-columns: 280px 1fr; gap: 24px; margin-top: 20px; }
+    .sidebar {
+      background: var(--card); border-radius: 16px; padding: 20px; box-shadow: var(--shadow);
+      height: fit-content; position: sticky; top: 140px;
+    }
+    .nav-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .nav-list button {
+      text-align: left; padding: 12px 14px; border-radius: 10px; border: none;
+      background: transparent; cursor: pointer; color: var(--muted); font-weight: 500;
+      transition: all 0.3s; width: 100%;
+    }
+    .nav-list button:hover { background: #f0f4ff; color: var(--primary); }
+    .nav-list button.active {
+      background: linear-gradient(90deg, rgba(0,51,102,0.12), rgba(0,64,128,0.06));
+      color: var(--primary); font-weight: 600; border-left: 4px solid var(--primary);
+    }
+
+    .card { background: var(--card); border-radius: 16px; padding: 24px; box-shadow: var(--shadow); margin-bottom: 20px; }
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.5s; }
+
+    .flex { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 20px; }
+    .flex-2 { flex: 1 1 260px; }
+    .stat-card {
+      background: linear-gradient(135deg, #ffffff, #f8f9ff); padding: 24px; border-radius: 16px;
+      text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+    .stat-number { font-size: 36px; font-weight: 800; color: var(--primary); margin-bottom: 8px; }
+
+    .table-container { overflow-x: auto; margin-top: 20px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+    th { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: white; font-weight: 600; }
+    tr:hover { background: #f8f9ff; }
+    .status { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .status.present { background: #d4edda; color: #155724; }
+    .status.absent { background: #f8d7da; color: #721c24; }
+    .status.pending { background: var(--warning); color: #212529; }
+    .status.late { background: #fff3cd; color: #856404; }
+    .grade { font-weight: 600; padding: 6px 12px; border-radius: 20px; font-size: 13px; }
+    .grade.A { background: #d4edda; color: #155724; }
+    .grade.B { background: #fff3cd; color: #856404; }
+    .grade.C { background: #cce5ff; color: #004085; }
+    .grade.F { background: #f8d7da; color: #721c24; }
+    
+    .performance-best { background: linear-gradient(135deg, #28a745, #20c997); color: white; font-weight: bold; }
+    .performance-lowest { background: linear-gradient(135deg, #ffc107, #fd7e14); color: white; }
+
+    .modal {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5); z-index: 10000; animation: fadeIn 0.3s;
+    }
+    .modal.active { display: flex; align-items: center; justify-content: center; }
+    .modal-content {
+      background: var(--card); padding: 30px; border-radius: 16px; max-width: 600px;
+      width: 90%; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow);
+    }
+
+    .flash {
+      position: fixed; top: 20px; right: 20px; padding: 16px 24px; border-radius: 12px;
+      color: white; font-weight: 600; z-index: 9999; transform: translateX(120%);
+      transition: transform 0.4s ease; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    .flash.show { transform: translateX(0); }
+    .hidden { display: none !important; }
+
+    .kl-footer {
+      text-align: center; padding: 1.5rem; background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: white; margin-top: 4rem;
+    }
+
+    h2, h3 { font-size: 24px; margin-bottom: 12px; }
+    .role-badge { background: rgba(255,255,255,0.25); padding: 4px 10px; border-radius: 20px; font-size: 13px; }
+
+    .semester-tabs {
+      display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;
+    }
+    .semester-tab {
+      padding: 10px 20px; background: #f8f9ff; border: 2px solid #e2e8f0; border-radius: 8px;
+      cursor: pointer; font-weight: 600; color: var(--primary); transition: all 0.3s;
+    }
+    .semester-tab:hover { background: #e8f0fe; border-color: var(--primary); }
+    .semester-tab.active {
+      background: var(--primary); color: white; border-color: var(--primary);
+    }
+
+    .year-section {
+      margin-bottom: 30px; padding: 20px; background: #f8f9ff; border-radius: 12px;
+    }
+    .year-title {
+      font-size: 20px; font-weight: 700; color: var(--primary); margin-bottom: 15px;
+      display: flex; align-items: center; gap: 10px;
+    }
+
+    .current-info {
+      background: linear-gradient(135deg, #e8f4fd, #d1e7ff);
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 25px;
+      border-left: 4px solid var(--primary);
+    }
+
+    .current-info h3 {
+      color: var(--primary);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Faculty-specific layout without sidebar */
+    .faculty-main {
+      background: var(--card); border-radius: 16px; padding: 24px; box-shadow: var(--shadow); 
+      margin-bottom: 20px; width: 100%;
+    }
+
+    .faculty-tabs {
+      display: flex; gap: 10px; margin-bottom: 24px; border-bottom: 2px solid #eee;
+      flex-wrap: wrap;
+    }
+    .faculty-tab {
+      padding: 12px 20px; cursor: pointer; font-weight: 600; color: var(--muted);
+      border: none; background: none; border-bottom: 3px solid transparent; transition: all 0.3s;
+      white-space: nowrap;
+    }
+    .faculty-tab:hover { color: var(--primary); background: #f8f9ff; }
+    .faculty-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    /* Recovery Section Styles */
+    .recovery-section {
+      background: linear-gradient(135deg, #fff5f5, #ffe0e0);
+      border: 2px solid #ff6b6b;
+      border-radius: 12px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+    .recovery-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .recovery-count {
+      background: var(--danger);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+
+    /* Exam Schedule Styles */
+    .exam-schedule-card {
+      background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+      border-left: 4px solid var(--primary);
+      padding: 16px;
+      margin-bottom: 12px;
+      border-radius: 8px;
+      transition: all 0.3s;
+    }
+    .exam-schedule-card:hover {
+      transform: translateX(5px);
+      box-shadow: 0 4px 15px rgba(0,51,102,0.1);
+    }
+    .exam-type {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-left: 10px;
+    }
+    .exam-mid1 { background: #e3f2fd; color: #1565c0; }
+    .exam-mid2 { background: #f3e5f5; color: #7b1fa2; }
+    .exam-endsem { background: #e8f5e8; color: #2e7d32; }
+
+    @media (max-width: 768px) {
+      .grid { grid-template-columns: 1fr; }
+      .auth-card { margin: 20px auto; padding: 24px; }
+      .header { padding: 14px; flex-direction: column; text-align: center; gap: 10px; }
+      .kl-nav { flex-wrap: wrap; gap: 1rem; padding: 1rem; }
+      .faculty-main { margin: 20px auto; padding: 16px; }
+      .faculty-tabs { gap: 5px; }
+      .faculty-tab { padding: 8px 12px; font-size: 13px; }
+    }
+  </style>
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>
+</head>
+<body>
+  <div class="flash" id="flashBox"></div>
+
+  <header class="header">
+    <div><h1><i class="fas fa-graduation-cap"></i> SLO Tracker</h1></div>
+    <div class="header-right">
+      <span id="headerUser" class="hidden"><span id="userName"></span> <span class="role-badge" id="userRole"></span></span>
+      <button id="logoutBtn" class="btn btn-ghost hidden"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+  </header>
+
+  <nav class="kl-nav">
+    <a href="#"><i class="fas fa-home"></i> Home</a>
+    <a href="#"><i class="fas fa-user-graduate"></i> Student</a>
+    <a href="#"><i class="fas fa-chalkboard-teacher"></i> Faculty</a>
+    <a href="#"><i class="fas fa-book"></i> Courses</a>
+    <a href="#"><i class="fas fa-phone"></i> Contact</a>
+  </nav>
+
+  <div class="container">
+    <div id="authArea">
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <button class="auth-tab active" data-tab="login">Student Login</button>
+          <button class="auth-tab" data-tab="faculty-login">Faculty Login</button>
+          <button class="auth-tab" data-tab="register">New Registration</button>
+        </div>
+
+        <div id="loginView" class="auth-view active">
+          <h2>Student Login</h2>
+          <p style="color:var(--muted); margin-bottom:20px;">Enter your Student ID and Password</p>
+          <label>Student ID</label>
+          <input type="text" id="loginUsername" placeholder="Enter your registered Student ID" required>
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="Enter your password">
+          <button class="btn btn-primary" id="loginBtn" style="margin-top:20px; width:100%;">
+            <i class="fas fa-sign-in-alt"></i> Access Student Portal
+          </button>
+        </div>
+
+        <div id="faculty-loginView" class="auth-view">
+          <h2>Faculty Login Portal</h2>
+          <p style="color:var(--muted); margin-bottom:20px;">Enter your Faculty ID and Password</p>
+          <label>Faculty ID</label>
+          <input type="text" id="facultyLoginUsername" placeholder="Enter your registered Faculty ID" required>
+          <label>Password</label>
+          <input type="password" id="facultyLoginPassword" placeholder="Enter your password">
+          <button class="btn btn-primary" id="facultyLoginBtn" style="margin-top:20px; width:100%;">
+            <i class="fas fa-sign-in-alt"></i> Access Faculty Portal
+          </button>
+        </div>
+
+        <div id="registerView" class="auth-view">
+          <h2>New Registration</h2>
+          <label>Full Name</label>
+          <input type="text" id="regName" placeholder="Enter your full name">
+          <label>ID</label>
+          <input type="text" id="regRollId" placeholder="Create a unique ID (e.g., JOHN123, STU2025)">
+          <label>Email</label>
+          <input type="email" id="regEmail" placeholder="your.email@example.com">
+          <label>Password</label>
+          <input type="password" id="regPassword" placeholder="Create a strong password">
+          <label>Role</label>
+          <select id="regRole">
+            <option value="student">Student</option>
+            <option value="teacher">Faculty</option>
+          </select>
+          
+          <!-- Added Academic Year and Semester Selection -->
+          <label>Current Academic Year</label>
+          <select id="regYear">
+            <option value="1">1st Year</option>
+            <option value="2">2nd Year</option>
+            <option value="3">3rd Year</option>
+            <option value="4">4th Year</option>
+          </select>
+          
+          <label>Current Semester</label>
+          <select id="regSemester">
+            <option value="1">1st Semester</option>
+            <option value="2">2nd Semester</option>
+          </select>
+          
+          <label>Department (For Faculty Only)</label>
+          <select id="regDepartment">
+            <option value="Computer Science">Computer Science</option>
+            <option value="Information Technology">Information Technology</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Mechanical">Mechanical</option>
+            <option value="Civil">Civil</option>
+            <option value="Electrical">Electrical</option>
+          </select>
+          
+          <label>Contact Number</label>
+          <input type="tel" id="regPhone" placeholder="Enter phone number">
+          <button class="btn btn-primary" id="registerBtn" style="margin-top:20px; width:100%;">
+            <i class="fas fa-user-plus"></i> Register Account
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="appArea" class="hidden">
+      <!-- Student Portal with Sidebar -->
+      <div id="studentPortal" class="grid">
+        <aside class="sidebar">
+          <h3><i class="fas fa-bars"></i> Navigation Menu</h3>
+          <ul class="nav-list" id="navList">
+            <li><button data-view="dashboard"><i class="fas fa-home"></i> Dashboard</button></li>
+            <li><button data-view="attendance"><i class="fas fa-calendar-check"></i> My Attendance</button></li>
+            <li><button data-view="courses"><i class="fas fa-book"></i> My Courses</button></li>
+            <li><button data-view="student-exams"><i class="fas fa-clipboard-list"></i> Exam Results</button></li>
+            <li><button data-view="cgpa"><i class="fas fa-chart-line"></i> My CGPA</button></li>
+            <li><button data-view="academic-history"><i class="fas fa-history"></i> Academic History</button></li>
+            <li><button data-view="profile"><i class="fas fa-user-circle"></i> Profile</button></li>
+          </ul>
+        </aside>
+
+        <main>
+          <!-- Student Dashboard -->
+          <section id="view-dashboard" class="card view active">
+            <h2>Welcome <span id="welcomeName"></span>!</h2>
+            <div class="flex">
+              <div class="stat-card flex-2">
+                <div class="stat-number" id="dashboardCourses">0</div>
+                <h4>Registered Courses</h4>
+              </div>
+              <div class="stat-card flex-2">
+                <div class="stat-number" id="dashboardAttendance">0%</div>
+                <h4>Attendance</h4>
+              </div>
+              <div class="stat-card flex-2">
+                <div class="stat-number" id="dashboardSGPA">0.0</div>
+                <h4>SGPA</h4>
+              </div>
+              <div class="stat-card flex-2">
+                <div class="stat-number" id="dashboardFee">₹0</div>
+                <h4>Fee Balance</h4>
+              </div>
+            </div>
+          </section>
+
+          <!-- Student Views -->
+          <section id="view-attendance" class="card view">
+            <h2>My Attendance</h2>
+            <div class="table-container">
+              <table>
+                <thead><tr><th>Date</th><th>Course</th><th>Status</th></tr></thead>
+                <tbody id="attendanceTable"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="view-courses" class="card view">
+            <h2>My Courses</h2>
+            <div class="table-container">
+              <table>
+                <thead><tr><th>Course Code</th><th>Name</th><th>Credits</th><th>Semester</th></tr></thead>
+                <tbody id="coursesTable"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="view-student-exams" class="card view">
+            <h2>My Exam Results</h2>
+            <div class="flex" style="margin-bottom: 20px;">
+              <select id="studentExamSelect" style="padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                <option>CS301 - Web Development (Mid 1)</option>
+                <option>CS302 - Database Systems (Mid 1)</option>
+                <option>CS303 - Computer Networks (Mid 1)</option>
+              </select>
+              <button class="btn btn-primary"><i class="fas fa-download"></i> Download Report</button>
+            </div>
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr><th>Exam</th><th>Date</th><th>Max Marks</th><th>Obtained</th><th>Percentage</th><th>Grade</th><th>Status</th></tr>
+                </thead>
+                <tbody id="studentExamTable"></tbody>
+              </table>
+            </div>
+            <div style="margin-top: 20px; padding: 16px; background: #f8f9ff; border-radius: 8px;">
+              <strong>Semester Average:</strong> <span id="semesterAvg">0%</span> | <strong>Current Grade:</strong> <span id="currentGrade">N/A</span> | <strong>Credits Earned:</strong> <span id="creditsEarned">0/16</span>
+            </div>
+          </section>
+
+          <section id="view-cgpa" class="card view">
+            <h2>My Academic Performance</h2>
+            <div class="flex">
+              <div class="stat-card flex-2">
+                <div class="stat-number" id="currentCGPA">0.0</div>
+                <h4>Current CGPA</h4>
+              </div>
+              <div class="stat-card flex-2">
+                <div class="stat-number" id="currentSGPA">0.0</div>
+                <h4>This Semester SGPA</h4>
+              </div>
+            </div>
+          </section>
+
+          <section id="view-academic-history" class="card view">
+            <h2>Academic History</h2>
+            <div class="current-info">
+              <h3><i class="fas fa-info-circle"></i> Current Academic Status</h3>
+              <p><strong>Currently Studying:</strong> <span id="currentYearDisplay"></span> - <span id="currentSemesterDisplay"></span></p>
+              <p style="margin-top: 8px; color: var(--muted);">Below you can view your previous semester performance data. Select any completed semester to see detailed results.</p>
+            </div>
+
+            <div id="academicHistoryContent"></div>
+
+            <div id="semesterDetails" class="hidden" style="margin-top: 30px;">
+              <h3 id="semesterTitle"></h3>
+              <div class="flex" style="margin-bottom: 20px;">
+                <div class="stat-card flex-2">
+                  <div class="stat-number" id="historySGPA">0.0</div>
+                  <h4>SGPA</h4>
+                </div>
+                <div class="stat-card flex-2">
+                  <div class="stat-number" id="historyAttendance">0%</div>
+                  <h4>Attendance</h4>
+                </div>
+                <div class="stat-card flex-2">
+                  <div class="stat-number" id="historyCredits">0</div>
+                  <h4>Total Credits</h4>
+                </div>
+              </div>
+
+              <h4 style="margin: 20px 0 10px;">Course Details</h4>
+              <div class="table-container">
+                <table>
+                  <thead><tr><th>Course Code</th><th>Name</th><th>Credits</th><th>Mid Marks</th><th>End Sem Marks</th><th>Total</th><th>Percentage</th><th>Grade</th></tr></thead>
+                  <tbody id="historyCourseTable"></tbody>
+                </table>
+              </div>
+
+              <h4 style="margin: 20px 0 10px;">Exam Performance</h4>
+              <div class="table-container">
+                <table>
+                  <thead><tr><th>Exam Type</th><th>Date</th><th>Max Marks</th><th>Obtained</th><th>Percentage</th><th>Grade</th></tr></thead>
+                  <tbody id="historyExamTable"></tbody>
+                </table>
+              </div>
+
+              <div style="margin-top: 20px;">
+                <button class="btn btn-primary" onclick="editSemesterData()">
+                  <i class="fas fa-edit"></i> Edit Data
+                </button>
+                <button class="btn btn-success" onclick="saveSemesterData()" style="margin-left: 10px;">
+                  <i class="fas fa-save"></i> Save Changes
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section id="view-profile" class="card view">
+            <h2>Profile Information</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+              <div><strong>ID:</strong> <span id="profileId"></span></div>
+              <div><strong>Name:</strong> <span id="profileName"></span></div>
+              <div><strong>Email:</strong> <span id="profileEmail"></span></div>
+              <div><strong>Phone:</strong> <span id="profilePhone"></span></div>
+              <div><strong>Current Year:</strong> <span id="profileYear"></span></div>
+              <div><strong>Current Semester:</strong> <span id="profileSemester"></span></div>
+            </div>
+          </section>
+        </main>
+      </div>
+
+      <!-- Faculty Portal without Sidebar -->
+      <div id="facultyPortal" class="faculty-main hidden">
+        <div class="faculty-tabs">
+          <button class="faculty-tab active" data-view="faculty-dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</button>
+          <button class="faculty-tab" data-view="manage-students"><i class="fas fa-users-cog"></i> Manage Students</button>
+          <button class="faculty-tab" data-view="gradebook"><i class="fas fa-edit"></i> Gradebook</button>
+          <button class="faculty-tab" data-view="attendance-records"><i class="fas fa-list-alt"></i> Attendance</button>
+          <button class="faculty-tab" data-view="exam-schedules"><i class="fas fa-calendar-alt"></i> Exam Schedules</button>
+          <button class="faculty-tab" data-view="exam-results"><i class="fas fa-chart-bar"></i> Results</button>
+          <button class="faculty-tab" data-view="recovery"><i class="fas fa-database"></i> Recovery</button>
+        </div>
+
+        <!-- Faculty Dashboard -->
+        <section id="view-faculty-dashboard" class="view active">
+          <h2><i class="fas fa-tachometer-alt"></i> Faculty Dashboard</h2>
+          <div class="current-info">
+            <h3><i class="fas fa-user-tie"></i> Faculty Information</h3>
+            <p><strong>Name:</strong> <span id="facultyName"></span></p>
+            <p><strong>Department:</strong> <span id="facultyDepartment"></span></p>
+            <p><strong>Courses Teaching:</strong> <span id="facultyCourseCount"></span></p>
+            <p><strong>Total Students Enrolled:</strong> <span id="facultyStudentCount"></span></p>
+          </div>
+          <div class="flex">
+            <div class="stat-card flex-2">
+              <div class="stat-number" id="facultyCourseCountStat">0</div>
+              <h4>Courses Teaching</h4>
+            </div>
+            <div class="stat-card flex-2">
+              <div class="stat-number" id="facultyStudentCountStat">0</div>
+              <h4>Total Students</h4>
+            </div>
+            <div class="stat-card flex-2">
+              <div class="stat-number" id="facultyAvgAttendance">0%</div>
+              <h4>Avg Attendance</h4>
+            </div>
+            <div class="stat-card flex-2">
+              <div class="stat-number" id="facultyPendingGrades">0</div>
+              <h4>Pending Grades</h4>
+            </div>
+          </div>
+
+          <h3 style="margin-top: 30px; color: var(--primary);"><i class="fas fa-book"></i> Your Courses</h3>
+          <div id="facultyCoursesList"></div>
+        </section>
+
+        <!-- Faculty: Manage Students -->
+        <section id="view-manage-students" class="view">
+          <h2><i class="fas fa-users-cog"></i> Manage Students</h2>
+          <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+            <button class="btn btn-primary" id="addStudentBtn">
+              <i class="fas fa-plus"></i> Add Student
+            </button>
+            <button class="btn btn-success" id="refreshStudentsBtn">
+              <i class="fas fa-sync"></i> Refresh Data
+            </button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr><th>Student ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Course</th><th>SGPA</th><th>Attendance</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="studentsTable"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Faculty: Gradebook -->
+        <section id="view-gradebook" class="view">
+          <h2><i class="fas fa-edit"></i> Gradebook</h2>
+          <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+            <select id="gradebookCourseSelect" style="padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0;">
+              <option>Select Course</option>
+            </select>
+            <button class="btn btn-primary" id="addGradeBtn">
+              <i class="fas fa-plus"></i> Add Grade
+            </button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr><th>Student ID</th><th>Name</th><th>Mid Term</th><th>End Term</th><th>Assignment</th><th>Total</th><th>Grade</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="gradebookTable"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Faculty: Attendance Records -->
+        <section id="view-attendance-records" class="view">
+          <h2><i class="fas fa-list-alt"></i> Attendance Records</h2>
+          <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+            <select id="attendanceCourseSelect" style="padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0;">
+              <option>Select Course</option>
+            </select>
+            <input type="date" id="attendanceDate" style="padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0;">
+            <button class="btn btn-primary" id="markAttendanceBtn">
+              <i class="fas fa-check"></i> Mark Attendance
+            </button>
+            <button class="btn btn-success" id="addAttendanceBtn">
+              <i class="fas fa-plus"></i> Add Entry
+            </button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr><th>Student ID</th><th>Name</th><th>Date</th><th>Status</th><th>Course</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="attendanceRecordsTable"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Faculty: Exam Schedules -->
+        <section id="view-exam-schedules" class="view">
+          <h2><i class="fas fa-calendar-alt"></i> Exam Schedules</h2>
+          <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+            <button class="btn btn-primary" id="refreshScheduleBtn">
+              <i class="fas fa-sync"></i> Refresh Schedule
+            </button>
+            <button class="btn btn-success" id="addScheduleBtn">
+              <i class="fas fa-plus"></i> Add Schedule
+            </button>
+          </div>
+          <div id="examScheduleContent"></div>
+        </section>
+
+        <!-- Faculty: Exam Results -->
+        <section id="view-exam-results" class="view">
+          <h2><i class="fas fa-chart-bar"></i> Exam Results</h2>
+          <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+            <select id="examCourseSelect" style="padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0;">
+              <option>Select Course</option>
+            </select>
+            <button class="btn btn-primary" id="addExamResultBtn">
+              <i class="fas fa-plus"></i> Add Result
+            </button>
+            <button class="btn btn-success" id="exportResultsBtn">
+              <i class="fas fa-download"></i> Export Results
+            </button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr><th>Student ID</th><th>Name</th><th>Exam Type</th><th>Max Marks</th><th>Obtained</th><th>Percentage</th><th>Grade</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="examResultsTable"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Faculty: Recovery Section -->
+        <section id="view-recovery" class="view">
+          <h2><i class="fas fa-database"></i> Data Recovery</h2>
+          <div class="recovery-section">
+            <p style="color: var(--muted); margin-bottom: 20px;">Recently deleted student data (Max 5 records). You can restore deleted data from here.</p>
+            
+            <div class="recovery-header">
+              <button class="btn btn-danger" id="clearBackupBtn">
+                <i class="fas fa-trash"></i> Clear All Recovery
+              </button>
+              <div class="recovery-count">
+                <i class="fas fa-info-circle"></i> <span id="backupCount">0</span>/5 records stored
+              </div>
+            </div>
+            
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr><th>Student ID</th><th>Name</th><th>Email</th><th>Course</th><th>Deleted Date</th><th>Actions</th></tr>
+                </thead>
+                <tbody id="backupTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Faculty Student Modal -->
+  <div id="facultyStudentModal" class="modal">
+    <div class="modal-content">
+      <h3 id="facultyStudentModalTitle">Add Student</h3>
+      <label>Student ID</label>
+      <input type="text" id="facultyStudentId" placeholder="Enter student ID">
+      <label>Full Name</label>
+      <input type="text" id="facultyStudentName" placeholder="Enter full name">
+      <label>Email</label>
+      <input type="email" id="facultyStudentEmail" placeholder="Enter email">
+      <label>Phone</label>
+      <input type="tel" id="facultyStudentPhone" placeholder="Enter phone number">
+      <label>Course</label>
+      <select id="facultyStudentCourse">
+        <option value="">Select Course</option>
+      </select>
+      <label>SGPA</label>
+      <input type="number" id="facultyStudentSGPA" placeholder="Enter SGPA" min="0" max="10" step="0.01">
+      <label>Attendance (%)</label>
+      <input type="number" id="facultyStudentAttendance" placeholder="Enter attendance" min="0" max="100">
+      <div style="margin-top: 20px; display: flex; gap: 10px; justify-content: flex-end;">
+        <button class="btn btn-ghost" onclick="closeFacultyStudentModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveFacultyStudent()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grade Modal -->
+  <div id="gradeModal" class="modal">
+    <div class="modal-content">
+      <h3 id="gradeModalTitle">Add/Update Grade</h3>
+      <label>Student ID</label>
+      <input type="text" id="gradeStudentId" placeholder="Enter student ID">
+      <label>Student Name</label>
+      <input type="text" id="gradeStudentName" placeholder="Student name">
+      <label>Course</label>
+      <select id="gradeCourse">
+        <option value="">Select Course</option>
+      </select>
+      <label>Mid Term (Max 50)</label>
+      <input type="number" id="gradeMidTerm" placeholder="Enter mid term marks" min="0" max="50">
+      <label>End Term (Max 50)</label>
+      <input type="number" id="gradeEndTerm" placeholder="Enter end term marks" min="0" max="50">
+      <label>Assignment (Max 20)</label>
+      <input type="number" id="gradeAssignment" placeholder="Enter assignment marks" min="0" max="20">
+      <div style="margin-top: 20px; display: flex; gap: 10px; justify-content: flex-end;">
+        <button class="btn btn-ghost" onclick="closeGradeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveGrade()">Save Grade</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Attendance Modal -->
+  <div id="attendanceModal" class="modal">
+    <div class="modal-content">
+      <h3 id="attendanceModalTitle">Mark Attendance</h3>
+      <label>Student ID</label>
+      <input type="text" id="attendanceStudentId" placeholder="Enter student ID">
+      <label>Student Name</label>
+      <input type="text" id="attendanceStudentName" placeholder="Student name">
+      <label>Date</label>
+      <input type="date" id="attendanceDateModal">
+      <label>Course</label>
+      <select id="attendanceCourseModal">
+        <option value="">Select Course</option>
+      </select>
+      <label>Status</label>
+      <select id="attendanceStatus">
+        <option value="Present">Present</option>
+        <option value="Absent">Absent</option>
+        <option value="Late">Late</option>
+      </select>
+      <div style="margin-top: 20px; display: flex; gap: 10px; justify-content: flex-end;">
+        <button class="btn btn-ghost" onclick="closeAttendanceModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveAttendance()">Save Attendance</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exam Result Modal -->
+  <div id="examResultModal" class="modal">
+    <div class="modal-content">
+      <h3 id="examResultModalTitle">Add Exam Result</h3>
+      <label>Student ID</label>
+      <input type="text" id="examStudentId" placeholder="Enter student ID">
+      <label>Student Name</label>
+      <input type="text" id="examStudentName" placeholder="Student name">
+      <label>Course</label>
+      <select id="examCourse">
+        <option value="">Select Course</option>
+      </select>
+      <label>Exam Type</label>
+      <select id="examType">
+        <option value="Mid Term 1">Mid Term 1</option>
+        <option value="Mid Term 2">Mid Term 2</option>
+        <option value="End Semester">End Semester</option>
+        <option value="Quiz">Quiz</option>
+        <option value="Assignment">Assignment</option>
+      </select>
+      <label>Max Marks</label>
+      <input type="number" id="examMaxMarks" placeholder="Enter max marks" min="1">
+      <label>Obtained Marks</label>
+      <input type="number" id="examObtainedMarks" placeholder="Enter obtained marks" min="0">
+      <div style="margin-top: 20px; display: flex; gap: 10px; justify-content: flex-end;">
+        <button class="btn btn-ghost" onclick="closeExamResultModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveExamResult()">Save Result</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Semester Data Modal -->
+  <div id="semesterModal" class="modal">
+    <div class="modal-content">
+      <h3 id="semesterModalTitle">Edit Semester Data</h3>
+      <div id="semesterModalBody"></div>
+      <div style="margin-top: 20px; display: flex; gap: 10px; justify-content: flex-end;">
+        <button class="btn btn-ghost" onclick="closeSemesterModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveSemesterModalData()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="kl-footer">
+    <p>&copy; 2025 KL University ERP System | Student & Faculty Portal | All Rights Reserved</p>
+  </footer>
+
+  <script>
+    let currentUser = null;
+    let editingStudentId = null;
+    let currentSemesterData = null;
+    let currentYear = null;
+    let currentSemester = null;
+    let facultyData = {};
+    let backupData = [];
+    let currentEditingGradeStudent = null;
+    let currentEditingAttendanceStudent = null;
+    let currentEditingExamStudent = null;
+    let registeredUsers = JSON.parse(localStorage.getItem('registeredUsers')) || {};
+
+    const courseDatabase = [
+      // 1st Year - 1st Semester (Semester 1)
+      { code: 'CS101', name: 'Introduction to Programming', credits: 3, semester: 1 },
+      { code: 'CS102', name: 'Digital Logic Design', credits: 3, semester: 1 },
+      { code: 'MA101', name: 'Calculus I', credits: 4, semester: 1 },
+      { code: 'PH101', name: 'Physics I - Mechanics', credits: 3, semester: 1 },
+      { code: 'EC101', name: 'Basic Electrical Engineering', credits: 3, semester: 1 },
+      
+      // 1st Year - 2nd Semester (Semester 2)
+      { code: 'CS201', name: 'Data Structures and Algorithms', credits: 4, semester: 2 },
+      { code: 'CS202', name: 'Discrete Mathematics', credits: 3, semester: 2 },
+      { code: 'CS203', name: 'Computer Organization and Architecture', credits: 3, semester: 2 },
+      { code: 'MA102', name: 'Linear Algebra and Differential Equations', credits: 3, semester: 2 },
+      { code: 'PH102', name: 'Physics II - Electromagnetism', credits: 3, semester: 2 },
+      { code: 'EC102', name: 'Electronic Devices and Circuits', credits: 3, semester: 2 },
+      
+      // 2nd Year - 1st Semester (Semester 3)
+      { code: 'CS301', name: 'Web Development Technologies', credits: 4, semester: 3 },
+      { code: 'CS302', name: 'Database Management Systems', credits: 4, semester: 3 },
+      { code: 'CS303', name: 'Computer Networks', credits: 4, semester: 3 },
+      { code: 'CS304', name: 'Operating Systems', credits: 4, semester: 3 },
+      { code: 'MA201', name: 'Probability and Statistics', credits: 3, semester: 3 },
+      
+      // 2nd Year - 2nd Semester (Semester 4)
+      { code: 'CS401', name: 'Software Engineering and Methodologies', credits: 3, semester: 4 },
+      { code: 'CS402', name: 'Artificial Intelligence Fundamentals', credits: 3, semester: 4 },
+      { code: 'CS403', name: 'Cloud Computing and DevOps', credits: 3, semester: 4 },
+      { code: 'CS404', name: 'Machine Learning Techniques', credits: 4, semester: 4 },
+      { code: 'CS405', name: 'Information Security', credits: 3, semester: 4 },
+      
+      // 3rd Year - 1st Semester (Semester 5)
+      { code: 'CS501', name: 'Advanced Web Development', credits: 4, semester: 5 },
+      { code: 'CS502', name: 'Big Data Analytics', credits: 3, semester: 5 },
+      { code: 'CS503', name: 'Mobile Application Development', credits: 4, semester: 5 },
+      { code: 'CS504', name: 'Distributed Systems', credits: 3, semester: 5 },
+      
+      // 3rd Year - 2nd Semester (Semester 6)
+      { code: 'CS601', name: 'Deep Learning and Neural Networks', credits: 4, semester: 6 },
+      { code: 'CS602', name: 'Blockchain Technology', credits: 3, semester: 6 },
+      { code: 'CS603', name: 'Internet of Things', credits: 3, semester: 6 },
+      { code: 'CS604', name: 'Computer Graphics', credits: 3, semester: 6 },
+      
+      // 4th Year - 1st Semester (Semester 7)
+      { code: 'CS701', name: 'Natural Language Processing', credits: 4, semester: 7 },
+      { code: 'CS702', name: 'Quantum Computing', credits: 3, semester: 7 },
+      { code: 'CS703', name: 'Cybersecurity Advanced', credits: 3, semester: 7 },
+      
+      // 4th Year - 2nd Semester (Semester 8)
+      { code: 'CS801', name: 'Industry 4.0 and Smart Systems', credits: 3, semester: 8 },
+      { code: 'CS802', name: 'Research Methodology', credits: 2, semester: 8 },
+      { code: 'CS803', name: 'Capstone Project', credits: 4, semester: 8 }
+    ];
+
+    function generateSeed(str) {
+      let seed = 0;
+      for (let i = 0; i < str.length; i++) {
+        seed += str.charCodeAt(i) * (i + 1) * 7;
+      }
+      return seed;
+    }
+
+    function seededRandom(seed, min = 0, max = 1) {
+      const x = Math.sin(seed) * 10000;
+      return min + (x - Math.floor(x)) * (max - min);
+    }
+
+    function generateFacultySpecificData(facultyId, facultyName, department) {
+      const seed = generateSeed(facultyId);
+      
+      // Generate unique courses for this faculty
+      const courseCount = Math.floor(seededRandom(seed + 1, 2, 4));
+      const selectedCourses = [];
+      const availableCourses = [...courseDatabase];
+      
+      for (let i = 0; i < courseCount; i++) {
+        const courseIndex = Math.floor(seededRandom(seed + i * 10, 0, availableCourses.length));
+        selectedCourses.push(availableCourses[courseIndex]);
+        availableCourses.splice(courseIndex, 1);
+      }
+      
+      // Generate unique students for this faculty
+      const studentCount = Math.floor(seededRandom(seed + 2, 3, 8));
+      const students = [];
+      
+      for (let i = 0; i < studentCount; i++) {
+        const studentSeed = seed + i * 100;
+        const courseIndex = Math.floor(seededRandom(studentSeed, 0, selectedCourses.length));
+        const course = selectedCourses[courseIndex];
+        
+        students.push({
+          id: facultyId + "STU" + String(i + 1).padStart(3, '0'),
+          name: "Student " + facultyName + " " + (i + 1),
+          email: "student" + facultyId.toLowerCase() + (i + 1) + "@university.edu",
+          phone: "987654" + String(1000 + i).padStart(4, '0'),
+          course: course.code,
+          sgpa: (seededRandom(studentSeed + 10, 6.0, 9.5)).toFixed(2),
+          attendance: Math.floor(seededRandom(studentSeed + 20, 70, 98))
+        });
+      }
+      
+      return {
+        name: facultyName,
+        department: department,
+        courses: selectedCourses,
+        students: students,
+        gradebook: [],
+        examResults: [],
+        attendance: generateAttendanceForFaculty(students, selectedCourses, seed + 1000)
+      };
+    }
+
+    function generateAttendanceForFaculty(students, courses, seed) {
+      const attendance = [];
+      const today = new Date();
+      
+      students.forEach((student, studentIndex) => {
+        courses.forEach((course, courseIndex) => {
+          for (let day = 0; day < 5; day++) {
+            const date = new Date(today);
+            date.setDate(date.getDate() - (4 - day));
+            
+            const recordSeed = seed + studentIndex * 1000 + courseIndex * 100 + day * 10;
+            const attendanceSeed = seededRandom(recordSeed, 0, 1);
+            
+            let status;
+            if (attendanceSeed > 0.85) status = 'Absent';
+            else if (attendanceSeed > 0.75) status = 'Late';
+            else status = 'Present';
+            
+            attendance.push({
+              studentId: student.id,
+              studentName: student.name,
+              course: course.code,
+              date: date.toISOString().split('T')[0],
+              status: status
+            });
+          }
+        });
+      });
+      
+      return attendance;
+    }
+
+    function generateRandomStudentData(studentId, currentYear, currentSemester) {
+      const baseSeed = generateSeed(studentId);
+      const totalCompletedSemesters = (parseInt(currentYear) - 1) * 2 + (parseInt(currentSemester) - 1);
+      const courses = [];
+      const usedCourses = new Set();
+      
+      for (let sem = 1; sem <= totalCompletedSemesters; sem++) {
+        const semesterCourses = courseDatabase.filter(course => course.semester === sem);
+        semesterCourses.forEach(course => {
+          if (!usedCourses.has(course.code) && courses.length < 26) {
+            usedCourses.add(course.code);
+            courses.push(course);
+          }
+        });
+      }
+      
+      const uniqueProfileSeed = baseSeed + studentId.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+      const studentProfile = seededRandom(uniqueProfileSeed, 0, 1);
+      
+      const attendance = Math.floor(seededRandom(baseSeed + 1234, 68, 96));
+      const sgpa = (seededRandom(baseSeed + 5678, 6.2, 9.7)).toFixed(2);
+      const cgpa = (seededRandom(baseSeed + 9012, 6.8, 9.5)).toFixed(2);
+      const feeBalance = Math.floor(seededRandom(baseSeed + 3456, 1000, 48000));
+      
+      return {
+        courses: courses,
+        attendance: attendance,
+        sgpa: sgpa,
+        cgpa: cgpa,
+        feeBalance: feeBalance,
+        examResults: generateExamResults(baseSeed, studentId),
+        studentProfile: studentProfile > 0.75 ? 'Top Performer' : studentProfile > 0.35 ? 'Average' : 'Needs Improvement'
+      };
+    }
+
+    function generateExamResults(seed, studentId) {
+      const baseExams = [
+        { name: 'Mid-Term Examination I', maxMarks: 50, date: 'Nov 15, 2025' },
+        { name: 'Assignment & Lab Work', maxMarks: 20, date: 'Nov 10, 2025' },
+        { name: 'Surprise Quiz', maxMarks: 10, date: 'Nov 5, 2025' },
+        { name: 'Mid-Term Examination II', maxMarks: 50, date: 'Dec 5, 2025' }
+      ];
+      
+      const studentPerformance = seededRandom(seed, 0.65, 0.95);
+      const results = [];
+      let totalObtained = 0;
+      let totalMax = 0;
+      
+      baseExams.forEach((exam, index) => {
+        const scoreSeed = seed + index * 73 + studentId.charCodeAt(index % studentId.length);
+        
+        if (index === 3) {
+          results.push({
+            ...exam,
+            obtained: '-',
+            percentage: 'Pending',
+            grade: 'Pending',
+            status: 'Upcoming'
+          });
+        } else {
+          const performanceBase = 0.6 + (studentPerformance * 0.35);
+          const examVariation = seededRandom(scoreSeed, -0.05, 0.05);
+          const performanceWithVariation = Math.max(0.5, Math.min(1.0, performanceBase + examVariation));
+          
+          const obtained = Math.floor(performanceWithVariation * exam.maxMarks);
+          const percentage = Math.floor((obtained / exam.maxMarks) * 100);
+          const grade = getGrade(percentage);
+          
+          totalObtained += obtained;
+          totalMax += exam.maxMarks;
+          
+          results.push({
+            ...exam,
+            obtained: obtained,
+            percentage: percentage + '%',
+            grade: grade,
+            status: percentage >= 40 ? 'Passed' : 'Failed'
+          });
+        }
+      });
+      
+      const avgPercentage = totalMax > 0 ? Math.floor((totalObtained / totalMax) * 100) : 0;
+      const currentGrade = getGrade(avgPercentage);
+      const creditsEarned = Math.floor((avgPercentage / 100) * 16);
+      
+      return {
+        results: results,
+        avgPercentage: avgPercentage,
+        currentGrade: currentGrade,
+        creditsEarned: creditsEarned + '/' + 16
+      };
+    }
+
+    function getGrade(percentage) {
+      if (percentage >= 90) return 'A';
+      if (percentage >= 80) return 'B';
+      if (percentage >= 70) return 'C';
+      if (percentage >= 60) return 'D';
+      return 'F';
+    }
+
+    function generateAttendanceData(seed) {
+      const attendanceData = [];
+      const courses = ['Web Dev', 'DBMS', 'Networks', 'OS', 'AI', 'ML'];
+      
+      for (let i = 0; i < 10; i++) {
+        const date = new Date();
+        date.setDate(date.getDate() - (9 - i));
+        
+        const courseIndex = Math.floor(seededRandom(seed + i * 11, 0, courses.length));
+        const isPresent = seededRandom(seed + i * 13, 0, 1) > 0.2;
+        
+        attendanceData.push({
+          date: date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+          course: courses[courseIndex],
+          status: isPresent ? 'Present' : 'Absent'
+        });
+      }
+      
+      return attendanceData;
+    }
+
+    function generateSemesterData(year, semester, studentId) {
+      const baseSeed = generateSeed(studentId + year + semester);
+      const semesterNumber = (parseInt(year) - 1) * 2 + parseInt(semester);
+      const semesterCourses = courseDatabase.filter(course => course.semester === semesterNumber);
+      const semesterPerformanceFactor = seededRandom(baseSeed, 0.6, 1.0);
+      
+      const courses = semesterCourses.map((course, index) => {
+        const uniqueSeed = baseSeed + course.code.charCodeAt(0) + index * 37 + 
+                          studentId.charCodeAt(0) * studentId.charCodeAt(studentId.length - 1);
+        
+        const maxMid = course.credits * 25;
+        const maxEndSem = course.credits * 50;
+        const maxTotal = maxMid + maxEndSem;
+        
+        const coursePerformanceBase = 0.5 + (semesterPerformanceFactor * 0.45);
+        const courseVariation = seededRandom(uniqueSeed, -0.15, 0.15);
+        const actualPerformance = Math.max(0.4, Math.min(1.0, coursePerformanceBase + courseVariation));
+        
+        const midMarks = Math.floor(actualPerformance * maxMid);
+        const endSemMarks = Math.floor(actualPerformance * maxEndSem * 0.95);
+        const total = Math.min(midMarks + endSemMarks, maxTotal);
+        const percentage = Math.floor((total / maxTotal) * 100);
+        
+        return {
+          ...course,
+          midMarks: midMarks,
+          endSemMarks: endSemMarks,
+          total: total,
+          percentage: percentage,
+          grade: getGrade(percentage)
+        };
+      });
+      
+      courses.sort((a, b) => b.percentage - a.percentage);
+      
+      const totalCredits = courses.reduce((sum, course) => sum + course.credits, 0);
+      let totalWeightedPoints = 0;
+      
+      courses.forEach(course => {
+        let gradePoints = 0;
+        if (course.grade === 'A') gradePoints = 10;
+        else if (course.grade === 'B') gradePoints = 8;
+        else if (course.grade === 'C') gradePoints = 6;
+        else if (course.grade === 'D') gradePoints = 4;
+        else gradePoints = 2;
+        
+        totalWeightedPoints += gradePoints * course.credits;
+      });
+      
+      const sgpa = totalCredits > 0 ? parseFloat((totalWeightedPoints / totalCredits).toFixed(2)) : 0.00;
+      const attendanceSeed = baseSeed + studentId.charCodeAt(2) + 5000;
+      const attendance = Math.floor(seededRandom(attendanceSeed, 65, 98));
+      
+      const examScores = [
+        { name: 'Mid Semester Examination', maxMarks: 50, obtained: Math.floor(seededRandom(baseSeed + 10000, 25, 48)), date: 'Nov 2024' },
+        { name: 'End Semester Examination', maxMarks: 50, obtained: Math.floor(seededRandom(baseSeed + 20000, 28, 49)), date: 'Dec 2024' },
+        { name: 'Internal Assessment & Labs', maxMarks: 20, obtained: Math.floor(seededRandom(baseSeed + 30000, 11, 19)), date: 'Oct 2024' },
+        { name: 'Project & Viva Voce', maxMarks: 30, obtained: Math.floor(seededRandom(baseSeed + 40000, 16, 28)), date: 'Dec 2024' }
+      ];
+      
+      return {
+        year: year,
+        semester: semester,
+        courses: courses,
+        sgpa: sgpa.toString(),
+        attendance: attendance,
+        totalCredits: totalCredits,
+        exams: examScores
+      };
+    }
+
+    function showFlash(message, isError = false) {
+      const flash = document.getElementById('flashBox');
+      flash.textContent = message;
+      flash.style.background = isError ? '#e74c3c' : '#27ae60';
+      flash.classList.add('show');
+      setTimeout(() => flash.classList.remove('show'), 4000);
+    }
+
+    function setActiveTab(tabName) {
+      document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.auth-view').forEach(v => v.classList.remove('active'));
+      
+      document.querySelector('[data-tab="' + tabName + '"]').classList.add('active');
+      document.getElementById(tabName + 'View').classList.add('active');
+    }
+
+    function initStudentApp(studentId, userData) {
+      if (!userData) {
+        showFlash('Invalid Student ID or password', true);
+        return;
+      }
+
+      currentUser = {
+        id: studentId,
+        name: userData.name,
+        email: userData.email,
+        role: 'student',
+        currentYear: userData.currentYear,
+        currentSemester: userData.currentSemester,
+        rollId: studentId,
+        phone: userData.phone
+      };
+
+      document.getElementById('authArea').classList.add('hidden');
+      document.getElementById('appArea').classList.remove('hidden');
+      document.getElementById('studentPortal').classList.remove('hidden');
+      document.getElementById('facultyPortal').classList.add('hidden');
+      document.getElementById('userName').textContent = currentUser.name;
+      document.getElementById('userRole').textContent = currentUser.role.toUpperCase();
+      document.getElementById('welcomeName').textContent = currentUser.name.split(' ')[0];
+      document.getElementById('profileId').textContent = currentUser.rollId;
+      document.getElementById('profileName').textContent = currentUser.name;
+      document.getElementById('profileEmail').textContent = currentUser.email;
+      document.getElementById('profilePhone').textContent = currentUser.phone || 'N/A';
+      document.getElementById('profileYear').textContent = getYearOrdinal(currentUser.currentYear) + ' Year';
+      document.getElementById('profileSemester').textContent = getSemesterOrdinal(currentUser.currentSemester) + ' Semester';
+      document.getElementById('headerUser').classList.remove('hidden');
+      document.getElementById('logoutBtn').classList.remove('hidden');
+
+      const studentData = generateRandomStudentData(currentUser.rollId, currentUser.currentYear, currentUser.currentSemester);
+      updateStudentDashboard(studentData);
+      updateStudentCourses(studentData);
+      updateStudentAttendance(studentData, currentUser.rollId);
+      updateStudentExams(studentData);
+      updateStudentCGPA(studentData);
+      initializeAcademicHistory(currentUser.rollId, currentUser.currentYear, currentUser.currentSemester);
+      updateCurrentAcademicInfo(currentUser.currentYear, currentUser.currentSemester);
+      renderAcademicHistory(currentUser.currentYear, currentUser.currentSemester);
+      setupNavigation();
+    }
+
+    function initFacultyApp(facultyId, userData) {
+      if (!userData) {
+        showFlash('Invalid Faculty ID or password', true);
+        return;
+      }
+
+      // Generate or retrieve faculty-specific data
+      let facultyProfile = facultyData[facultyId];
+      if (!facultyProfile) {
+        facultyProfile = generateFacultySpecificData(facultyId, userData.name, userData.department);
+        facultyData[facultyId] = facultyProfile;
+      } else {
+        facultyProfile.name = userData.name;
+        facultyProfile.department = userData.department;
+      }
+
+      currentUser = {
+        id: facultyId,
+        name: userData.name,
+        department: userData.department,
+        role: 'teacher',
+        courses: facultyProfile.courses,
+        students: facultyProfile.students,
+        gradebook: facultyProfile.gradebook || [],
+        examResults: facultyProfile.examResults || [],
+        attendance: facultyProfile.attendance || []
+      };
+
+      const savedFacultyData = localStorage.getItem('faculty_' + facultyId);
+      if (savedFacultyData) {
+        const saved = JSON.parse(savedFacultyData);
+        currentUser.students = saved.students || facultyProfile.students;
+        currentUser.gradebook = saved.gradebook || facultyProfile.gradebook;
+        currentUser.examResults = saved.examResults || facultyProfile.examResults;
+        currentUser.attendance = saved.attendance || facultyProfile.attendance;
+        backupData = saved.backupData || [];
+      } else {
+        currentUser.students = facultyProfile.students;
+        currentUser.gradebook = facultyProfile.gradebook;
+        currentUser.examResults = facultyProfile.examResults;
+        currentUser.attendance = facultyProfile.attendance;
+        backupData = [];
+      }
+      
+      document.getElementById('authArea').classList.add('hidden');
+      document.getElementById('appArea').classList.remove('hidden');
+      document.getElementById('studentPortal').classList.add('hidden');
+      document.getElementById('facultyPortal').classList.remove('hidden');
+      document.getElementById('userName').textContent = currentUser.name;
+      document.getElementById('userRole').textContent = currentUser.role.toUpperCase();
+      document.getElementById('headerUser').classList.remove('hidden');
+      document.getElementById('logoutBtn').classList.remove('hidden');
+      
+      loadFacultyDashboard();
+      loadStudentsTable();
+      loadGradebook();
+      loadAttendanceRecords();
+      loadExamSchedules();
+      loadExamResults();
+      loadRecoveryData();
+      setupFacultyNavigation();
+    }
+
+    function getYearOrdinal(year) {
+      const ordinals = ['', '1st', '2nd', '3rd', '4th'];
+      return ordinals[year] || year + 'th';
+    }
+
+    function getSemesterOrdinal(semester) {
+      const ordinals = ['', '1st', '2nd'];
+      return ordinals[semester] || semester + 'th';
+    }
+
+    function updateCurrentAcademicInfo(year, semester) {
+      document.getElementById('currentYearDisplay').textContent = getYearOrdinal(year) + ' Year';
+      document.getElementById('currentSemesterDisplay').textContent = getSemesterOrdinal(semester) + ' Semester';
+    }
+
+    function renderAcademicHistory(currentYear, currentSemester) {
+      const contentDiv = document.getElementById('academicHistoryContent');
+      contentDiv.innerHTML = '';
+      
+      const totalCompletedSemesters = (parseInt(currentYear) - 1) * 2 + (parseInt(currentSemester) - 1);
+      
+      if (totalCompletedSemesters === 0) {
+        contentDiv.innerHTML = `
+          <div style="text-align: center; padding: 40px; color: var(--muted);">
+            <i class="fas fa-info-circle" style="font-size: 48px; margin-bottom: 15px;"></i>
+            <p>No previous academic history available.</p>
+            <p>You are in your first semester of study.</p>
+          </div>
+        `;
+        return;
+      }
+      
+      for (let year = 1; year < currentYear; year++) {
+        renderYearSection(contentDiv, year, 2, true);
+      }
+      
+      if (currentSemester > 1) {
+        renderYearSection(contentDiv, currentYear, currentSemester - 1, false);
+      }
+    }
+
+    function renderYearSection(container, year, maxSemester, isCompletedYear) {
+      const yearDiv = document.createElement('div');
+      yearDiv.className = 'year-section';
+      
+      yearDiv.innerHTML = `
+        <div class="year-title">
+          <i class="fas fa-calendar-alt"></i> ${getYearOrdinal(year)} Year
+          ${isCompletedYear ? '<span style="color: var(--success); font-size: 14px; margin-left: 10px;"><i class="fas fa-check-circle"></i> Completed</span>' : '<span style="color: var(--warning); font-size: 14px; margin-left: 10px;"><i class="fas fa-clock"></i> In Progress</span>'}
+        </div>
+        <div class="semester-tabs">
+          <button class="semester-tab" onclick="loadSemesterData('${year}', '1')">${getSemesterOrdinal(1)} Semester</button>
+          ${maxSemester >= 2 ? '<button class="semester-tab" onclick="loadSemesterData(\'' + year + '\', \'2\')">' + getSemesterOrdinal(2) + ' Semester</button>' : ''}
+        </div>
+      `;
+      
+      container.appendChild(yearDiv);
+    }
+
+    function initializeAcademicHistory(studentId, currentYear, currentSemester) {
+      if (!currentUser.academicHistory) {
+        currentUser.academicHistory = {};
+      }
+      
+      currentUser.academicHistory = {};
+      const totalCompletedSemesters = (parseInt(currentYear) - 1) * 2 + (parseInt(currentSemester) - 1);
+      
+      for (let year = 1; year <= currentYear; year++) {
+        for (let semester = 1; semester <= 2; semester++) {
+          const semesterNumber = (year - 1) * 2 + semester;
+          
+          if (semesterNumber <= totalCompletedSemesters) {
+            const key = year + '-' + semester;
+            currentUser.academicHistory[key] = generateSemesterData(year, semester, studentId);
+          }
+        }
+      }
+      
+      const baseSeed = generateSeed(studentId);
+      const studentProfile = seededRandom(baseSeed, 0, 1);
+      currentUser.studentProfile = studentProfile > 0.75 ? 'Top Performer' : studentProfile > 0.35 ? 'Average' : 'Needs Improvement';
+    }
+
+    function loadSemesterData(year, semester) {
+      currentYear = year;
+      currentSemester = semester;
+      
+      document.querySelectorAll('.semester-tab').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      event.target.classList.add('active');
+      
+      const key = year + '-' + semester;
+      const data = currentUser.academicHistory[key];
+      
+      if (data) {
+        currentSemesterData = data;
+        displaySemesterData(data);
+      } else {
+        showFlash('No data available for this semester', true);
+      }
+    }
+
+    function displaySemesterData(data) {
+      document.getElementById('semesterDetails').classList.remove('hidden');
+      
+      document.getElementById('semesterTitle').textContent = getYearOrdinal(data.year) + ' Year - ' + getSemesterOrdinal(data.semester) + ' Semester';
+      document.getElementById('historySGPA').textContent = data.sgpa;
+      document.getElementById('historyAttendance').textContent = data.attendance + '%';
+      document.getElementById('historyCredits').textContent = data.totalCredits;
+      
+      const courseTable = document.getElementById('historyCourseTable');
+      courseTable.innerHTML = '';
+      
+      data.courses.forEach((course, index) => {
+        const row = courseTable.insertRow();
+        const performanceIndicator = index === 0 ? ' 🏆' : index === data.courses.length - 1 ? ' 📈' : '';
+        const codeClass = index === 0 ? 'performance-best' : index === data.courses.length - 1 ? 'performance-lowest' : '';
+        
+        row.innerHTML = `
+          <td class="${codeClass}">${course.code}${performanceIndicator}</td>
+          <td>${course.name}</td>
+          <td>${course.credits}</td>
+          <td>${course.midMarks}</td>
+          <td>${course.endSemMarks}</td>
+          <td>${course.total}/100</td>
+          <td>${course.percentage}%</td>
+          <td><span class="grade ${course.grade}">${course.grade}</span></td>
+        `;
+      });
+      
+      const examTable = document.getElementById('historyExamTable');
+      examTable.innerHTML = '';
+      
+      data.exams.forEach(exam => {
+        const row = examTable.insertRow();
+        const percentage = Math.floor((exam.obtained / exam.maxMarks) * 100);
+        const grade = getGrade(percentage);
+        
+        row.innerHTML = `
+          <td>${exam.name}</td>
+          <td>${exam.date}</td>
+          <td>${exam.maxMarks}</td>
+          <td>${exam.obtained}</td>
+          <td>${percentage}%</td>
+          <td><span class="grade ${grade}">${grade}</span></td>
+        `;
+      });
+    }
+
+    function updateStudentDashboard(studentData) {
+      document.getElementById('dashboardCourses').textContent = studentData.courses.length;
+      document.getElementById('dashboardAttendance').textContent = studentData.attendance + '%';
+      document.getElementById('dashboardSGPA').textContent = studentData.sgpa;
+      document.getElementById('dashboardFee').textContent = '₹' + studentData.feeBalance;
+    }
+
+    function updateStudentCourses(studentData) {
+      const coursesTable = document.getElementById('coursesTable');
+      coursesTable.innerHTML = '';
+      
+      studentData.courses.forEach(course => {
+        const row = coursesTable.insertRow();
+        row.innerHTML = `
+          <td>${course.code}</td>
+          <td>${course.name}</td>
+          <td>${course.credits}</td>
+          <td>${course.semester}</td>
+        `;
+      });
+    }
+
+    function updateStudentAttendance(studentData, studentId) {
+      const attendanceTable = document.getElementById('attendanceTable');
+      attendanceTable.innerHTML = '';
+      
+      const attendanceData = generateAttendanceData(generateSeed(studentId));
+      
+      attendanceData.forEach(record => {
+        const row = attendanceTable.insertRow();
+        row.innerHTML = `
+          <td>${record.date}</td>
+          <td>${record.course}</td>
+          <td><span class="status ${record.status.toLowerCase()}">${record.status}</span></td>
+        `;
+      });
+    }
+
+    function updateStudentExams(studentData) {
+      const examTable = document.getElementById('studentExamTable');
+      examTable.innerHTML = '';
+      
+      studentData.examResults.results.forEach(result => {
+        const row = examTable.insertRow();
+        row.innerHTML = `
+          <td>${result.name}</td>
+          <td>${result.date}</td>
+          <td>${result.maxMarks}</td>
+          <td>${result.obtained}</td>
+          <td>${result.percentage}</td>
+          <td><span class="grade ${result.grade}">${result.grade}</span></td>
+          <td><span class="status ${result.status === 'Passed' ? 'present' : 'absent'}">${result.status}</span></td>
+        `;
+      });
+      
+      document.getElementById('semesterAvg').textContent = studentData.examResults.avgPercentage + '%';
+      document.getElementById('currentGrade').textContent = studentData.examResults.currentGrade;
+      document.getElementById('creditsEarned').textContent = studentData.examResults.creditsEarned;
+    }
+
+    function updateStudentCGPA(studentData) {
+      document.getElementById('currentCGPA').textContent = studentData.cgpa;
+      document.getElementById('currentSGPA').textContent = studentData.sgpa;
+    }
+
+    function setupNavigation() {
+      const navButtons = document.querySelectorAll('.nav-list button');
+      navButtons.forEach(button => {
+        button.addEventListener('click', function() {
+          const viewName = this.getAttribute('data-view');
+          
+          // Update active nav button
+          navButtons.forEach(btn => btn.classList.remove('active'));
+          this.classList.add('active');
+          
+          // Update active view
+          document.querySelectorAll('.view').forEach(view => view.classList.remove('active'));
+          const targetView = document.getElementById('view-' + viewName);
+          if (targetView) {
+            targetView.classList.add('active');
+          }
+        });
+      });
+    }
+
+    // Faculty Functions
+    function loadFacultyDashboard() {
+      document.getElementById('facultyName').textContent = currentUser.name;
+      document.getElementById('facultyDepartment').textContent = currentUser.department;
+      document.getElementById('facultyCourseCount').textContent = currentUser.courses.length;
+      document.getElementById('facultyStudentCount').textContent = currentUser.students.length;
+      
+      document.getElementById('facultyCourseCountStat').textContent = currentUser.courses.length;
+      document.getElementById('facultyStudentCountStat').textContent = currentUser.students.length;
+      
+      // Calculate average attendance
+      const avgAttendance = currentUser.students.reduce((sum, student) => sum + parseInt(student.attendance), 0) / currentUser.students.length;
+      document.getElementById('facultyAvgAttendance').textContent = Math.round(avgAttendance) + '%';
+      document.getElementById('facultyPendingGrades').textContent = Math.floor(Math.random() * 10);
+      
+      // Display faculty courses
+      const coursesList = document.getElementById('facultyCoursesList');
+      coursesList.innerHTML = '';
+      
+      currentUser.courses.forEach(course => {
+        const courseCard = document.createElement('div');
+        courseCard.className = 'stat-card';
+        courseCard.style.marginBottom = '15px';
+        courseCard.innerHTML = `
+          <h4 style="color: var(--primary); margin-bottom: 8px;">${course.code}</h4>
+          <p style="margin: 0; color: var(--muted);">${course.name}</p>
+          <p style="margin: 5px 0 0; font-size: 14px;">Credits: ${course.credits} | Students: ${currentUser.students.filter(s => s.course === course.code).length}</p>
+        `;
+        coursesList.appendChild(courseCard);
+      });
+    }
+
+    function loadStudentsTable() {
+      const studentsTable = document.getElementById('studentsTable');
+      studentsTable.innerHTML = '';
+      
+      currentUser.students.forEach(student => {
+        const row = studentsTable.insertRow();
+        row.innerHTML = `
+          <td>${student.id}</td>
+          <td>${student.name}</td>
+          <td>${student.email}</td>
+          <td>${student.phone}</td>
+          <td>${student.course}</td>
+          <td>${student.sgpa}</td>
+          <td>${student.attendance}%</td>
+          <td>
+            <button class="btn btn-primary" onclick="editStudent('${student.id}')" style="padding: 5px 10px; font-size: 12px;">
+              <i class="fas fa-edit"></i>
+            </button>
+            <button class="btn btn-danger" onclick="deleteStudent('${student.id}')" style="padding: 5px 10px; font-size: 12px; margin-left: 5px;">
+              <i class="fas fa-trash"></i>
+            </button>
+          </td>
+        `;
+      });
+    }
+
+    function loadGradebook() {
+      const gradebookCourseSelect = document.getElementById('gradebookCourseSelect');
+      gradebookCourseSelect.innerHTML = '<option>Select Course</option>';
+      
+      currentUser.courses.forEach(course => {
+        const option = document.createElement('option');
+        option.value = course.code;
+        option.textContent = course.code + ' - ' + course.name;
+        gradebookCourseSelect.appendChild(option);
+      });
+      
+      const gradebookTable = document.getElementById('gradebookTable');
+      gradebookTable.innerHTML = '';
+      
+      currentUser.gradebook.forEach(grade => {
+        const row = gradebookTable.insertRow();
+        row.innerHTML = `
+          <td>${grade.studentId}</td>
+          <td>${grade.studentName}</td>
+          <td>${grade.midTerm || '-'}</td>
+          <td>${grade.endTerm || '-'}</td>
+          <td>${grade.assignment || '-'}</td>
+          <td>${grade.total || '-'}</td>
+          <td><span class="grade ${grade.grade || 'F'}">${grade.grade || '-'}</span></td>
+          <td>
+            <button class="btn btn-primary" onclick="editGrade('${grade.studentId}')" style="padding: 5px 10px; font-size: 12px;">
+              <i class="fas fa-edit"></i>
+            </button>
+          </td>
+        `;
+      });
+    }
+
+    function loadAttendanceRecords() {
+      const attendanceCourseSelect = document.getElementById('attendanceCourseSelect');
+      attendanceCourseSelect.innerHTML = '<option>Select Course</option>';
+      
+      currentUser.courses.forEach(course => {
+        const option = document.createElement('option');
+        option.value = course.code;
+        option.textContent = course.code + ' - ' + course.name;
+        attendanceCourseSelect.appendChild(option);
+      });
+      
+      const attendanceRecordsTable = document.getElementById('attendanceRecordsTable');
+      attendanceRecordsTable.innerHTML = '';
+      
+      currentUser.attendance.forEach(record => {
+        const row = attendanceRecordsTable.insertRow();
+        row.innerHTML = `
+          <td>${record.studentId}</td>
+          <td>${record.studentName}</td>
+          <td>${record.date}</td>
+          <td><span class="status ${record.status.toLowerCase()}">${record.status}</span></td>
+          <td>${record.course}</td>
+          <td>
+            <button class="btn btn-primary" onclick="editAttendance('${record.studentId}', '${record.date}')" style="padding: 5px 10px; font-size: 12px;">
+              <i class="fas fa-edit"></i>
+            </button>
+          </td>
+        `;
+      });
+    }
+
+    function loadExamSchedules() {
+      const examScheduleContent = document.getElementById('examScheduleContent');
+      examScheduleContent.innerHTML = '';
+      
+      const examScheduleData = [
+        { date: '2025-01-15', course: 'CS301', name: 'Mid Term 1 Examination', type: 'mid1' },
+        { date: '2025-01-18', course: 'CS302', name: 'Mid Term 1 Examination', type: 'mid1' },
+        { date: '2025-01-20', course: 'CS303', name: 'Mid Term 1 Examination', type: 'mid1' },
+        { date: '2025-02-15', course: 'CS301', name: 'Mid Term 2 Examination', type: 'mid2' },
+        { date: '2025-02-18', course: 'CS302', name: 'Mid Term 2 Examination', type: 'mid2' },
+        { date: '2025-03-10', course: 'CS301', name: 'End Semester Examination', type: 'endsem' },
+        { date: '2025-03-12', course: 'CS302', name: 'End Semester Examination', type: 'endsem' },
+      ];
+      
+      examScheduleData.forEach(exam => {
+        const examCard = document.createElement('div');
+        examCard.className = 'exam-schedule-card';
+        examCard.innerHTML = `
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <h4 style="margin: 0 0 5px 0; color: var(--primary);">${exam.course}</h4>
+              <p style="margin: 0; color: var(--muted);">${exam.name}</p>
+              <p style="margin: 5px 0 0; font-weight: 600;">${exam.date}</p>
+            </div>
+            <span class="exam-type exam-${exam.type}">${exam.type.toUpperCase().replace('1', ' 1').replace('2', ' 2')}</span>
+          </div>
+        `;
+        examScheduleContent.appendChild(examCard);
+      });
+    }
+
+    function loadExamResults() {
+      const examCourseSelect = document.getElementById('examCourseSelect');
+      examCourseSelect.innerHTML = '<option>Select Course</option>';
+      
+      currentUser.courses.forEach(course => {
+        const option = document.createElement('option');
+        option.value = course.code;
+        option.textContent = course.code + ' - ' + course.name;
+        examCourseSelect.appendChild(option);
+      });
+      
+      const examResultsTable = document.getElementById('examResultsTable');
+      examResultsTable.innerHTML = '';
+      
+      currentUser.examResults.forEach(result => {
+        const row = examResultsTable.insertRow();
+        row.innerHTML = `
+          <td>${result.studentId}</td>
+          <td>${result.studentName}</td>
+          <td>${result.examType}</td>
+          <td>${result.maxMarks}</td>
+          <td>${result.obtainedMarks}</td>
+          <td>${result.percentage}%</td>
+          <td><span class="grade ${result.grade}">${result.grade}</span></td>
+          <td>
+            <button class="btn btn-primary" onclick="editExamResult('${result.studentId}')" style="padding: 5px 10px; font-size: 12px;">
+              <i class="fas fa-edit"></i>
+            </button>
+          </td>
+        `;
+      });
+    }
+
+    function loadRecoveryData() {
+      updateBackupTable();
+    }
+
+    function updateBackupTable() {
+      const backupTable = document.getElementById('backupTable');
+      backupTable.innerHTML = '';
+      
+      backupData.forEach((student, index) => {
+        const row = backupTable.insertRow();
+        row.innerHTML = `
+          <td>${student.id}</td>
+          <td>${student.name}</td>
+          <td>${student.email}</td>
+          <td>${student.course}</td>
+          <td>${student.deletedDate || new Date().toLocaleDateString()}</td>
+          <td>
+            <button class="btn btn-success" onclick="restoreStudent(${index})" style="padding: 5px 10px; font-size: 12px;">
+              <i class="fas fa-undo"></i> Restore
+            </button>
+          </td>
+        `;
+      });
+      
+      document.getElementById('backupCount').textContent = backupData.length;
+    }
+
+    function setupFacultyNavigation() {
+      const facultyTabs = document.querySelectorAll('.faculty-tab');
+      facultyTabs.forEach(tab => {
+        tab.addEventListener('click', function() {
+          const viewName = this.getAttribute('data-view');
+          
+          // Update active tab
+          facultyTabs.forEach(t => t.classList.remove('active'));
+          this.classList.add('active');
+          
+          // Update active view
+          document.querySelectorAll('.view').forEach(view => view.classList.remove('active'));
+          const targetView = document.getElementById('view-' + viewName);
+          if (targetView) {
+            targetView.classList.add('active');
+          }
+        });
+      });
+    }
+
+    // Modal Functions
+    function closeFacultyStudentModal() {
+      document.getElementById('facultyStudentModal').classList.remove('active');
+    }
+
+    function closeGradeModal() {
+      document.getElementById('gradeModal').classList.remove('active');
+    }
+
+    function closeAttendanceModal() {
+      document.getElementById('attendanceModal').classList.remove('active');
+    }
+
+    function closeExamResultModal() {
+      document.getElementById('examResultModal').classList.remove('active');
+    }
+
+    function closeSemesterModal() {
+      document.getElementById('semesterModal').classList.remove('active');
+    }
+
+    // Event Listeners
+    document.addEventListener('DOMContentLoaded', function() {
+      // Auth tab switching
+      document.querySelectorAll('.auth-tab').forEach(tab => {
+        tab.addEventListener('click', function() {
+          setActiveTab(this.getAttribute('data-tab'));
+        });
+      });
+
+      // Login button
+      document.getElementById('loginBtn').addEventListener('click', function() {
+        const username = document.getElementById('loginUsername').value.trim();
+        const password = document.getElementById('loginPassword').value;
+        
+        if (!username || !password) {
+          showFlash('Please enter both username and password', true);
+          return;
+        }
+        
+        const userData = registeredUsers[username];
+        if (userData && userData.password === password && userData.role === 'student') {
+          initStudentApp(username, userData);
+        } else {
+          showFlash('Invalid Student ID or password', true);
+        }
+      });
+
+      // Faculty login button
+      document.getElementById('facultyLoginBtn').addEventListener('click', function() {
+        const username = document.getElementById('facultyLoginUsername').value.trim();
+        const password = document.getElementById('facultyLoginPassword').value;
+        
+        if (!username || !password) {
+          showFlash('Please enter both username and password', true);
+          return;
+        }
+        
+        const userData = registeredUsers[username];
+        if (userData && userData.password === password && userData.role === 'teacher') {
+          initFacultyApp(username, userData);
+        } else {
+          showFlash('Invalid Faculty ID or password', true);
+        }
+      });
+
+      // Register button
+      document.getElementById('registerBtn').addEventListener('click', function() {
+        const name = document.getElementById('regName').value.trim();
+        const rollId = document.getElementById('regRollId').value.trim();
+        const email = document.getElementById('regEmail').value.trim();
+        const password = document.getElementById('regPassword').value;
+        const role = document.getElementById('regRole').value;
+        const year = document.getElementById('regYear').value;
+        const semester = document.getElementById('regSemester').value;
+        const department = document.getElementById('regDepartment').value;
+        const phone = document.getElementById('regPhone').value.trim();
+        
+        if (!name || !rollId || !email || !password) {
+          showFlash('Please fill all required fields', true);
+          return;
+        }
+        
+        if (registeredUsers[rollId]) {
+          showFlash('ID already exists. Please choose another ID.', true);
+          return;
+        }
+        
+        const userData = {
+          name: name,
+          email: email,
+          password: password,
+          role: role,
+          currentYear: year,
+          currentSemester: semester,
+          department: department,
+          phone: phone
+        };
+        
+        registeredUsers[rollId] = userData;
+        localStorage.setItem('registeredUsers', JSON.stringify(registeredUsers));
+        
+        showFlash('Registration successful! You can now login.');
+        
+        // Clear form
+        document.getElementById('regName').value = '';
+        document.getElementById('regRollId').value = '';
+        document.getElementById('regEmail').value = '';
+        document.getElementById('regPassword').value = '';
+        document.getElementById('regPhone').value = '';
+        
+        // Switch to login tab
+        if (role === 'student') {
+          setActiveTab('login');
+        } else {
+          setActiveTab('faculty-login');
+        }
+      });
+
+      // Logout button
+      document.getElementById('logoutBtn').addEventListener('click', function() {
+        // Save faculty data before logout
+        if (currentUser && currentUser.role === 'teacher') {
+          const facultyDataToSave = {
+            students: currentUser.students,
+            gradebook: currentUser.gradebook,
+            examResults: currentUser.examResults,
+            attendance: currentUser.attendance,
+            backupData: backupData
+          };
+          localStorage.setItem('faculty_' + currentUser.id, JSON.stringify(facultyDataToSave));
+        }
+        
+        currentUser = null;
+        document.getElementById('appArea').classList.add('hidden');
+        document.getElementById('authArea').classList.remove('hidden');
+        document.getElementById('headerUser').classList.add('hidden');
+        document.getElementById('logoutBtn').classList.add('hidden');
+        
+        // Clear login fields
+        document.getElementById('loginUsername').value = '';
+        document.getElementById('loginPassword').value = '';
+        document.getElementById('facultyLoginUsername').value = '';
+        document.getElementById('facultyLoginPassword').value = '';
+        
+        showFlash('Logged out successfully');
+      });
+
+      // Faculty: Add Student button
+      document.getElementById('addStudentBtn').addEventListener('click', function() {
+        editingStudentId = null;
+        document.getElementById('facultyStudentModalTitle').textContent = 'Add Student';
+        document.getElementById('facultyStudentId').value = '';
+        document.getElementById('facultyStudentName').value = '';
+        document.getElementById('facultyStudentEmail').value = '';
+        document.getElementById('facultyStudentPhone').value = '';
+        document.getElementById('facultyStudentSGPA').value = '';
+        document.getElementById('facultyStudentAttendance').value = '';
+        
+        // Populate course dropdown
+        const courseSelect = document.getElementById('facultyStudentCourse');
+        courseSelect.innerHTML = '<option value="">Select Course</option>';
+        currentUser.courses.forEach(course => {
+          const option = document.createElement('option');
+          option.value = course.code;
+          option.textContent = course.code + ' - ' + course.name;
+          courseSelect.appendChild(option);
+        });
+        
+        document.getElementById('facultyStudentModal').classList.add('active');
+      });
+
+      // Faculty: Save Student
+      window.saveFacultyStudent = function() {
+        const studentId = document.getElementById('facultyStudentId').value.trim();
+        const name = document.getElementById('facultyStudentName').value.trim();
+        const email = document.getElementById('facultyStudentEmail').value.trim();
+        const phone = document.getElementById('facultyStudentPhone').value.trim();
+        const course = document.getElementById('facultyStudentCourse').value;
+        const sgpa = document.getElementById('facultyStudentSGPA').value;
+        const attendance = document.getElementById('facultyStudentAttendance').value;
+        
+        if (!studentId || !name || !email || !course) {
+          showFlash('Please fill all required fields', true);
+          return;
+        }
+        
+        if (!editingStudentId && currentUser.students.find(s => s.id === studentId)) {
+          showFlash('Student ID already exists', true);
+          return;
+        }
+        
+        const studentData = {
+          id: studentId,
+          name: name,
+          email: email,
+          phone: phone || 'N/A',
+          course: course,
+          sgpa: sgpa || '0.00',
+          attendance: attendance || '0'
+        };
+        
+        if (editingStudentId) {
+          const index = currentUser.students.findIndex(s => s.id === editingStudentId);
+          if (index !== -1) {
+            currentUser.students[index] = studentData;
+          }
+        } else {
+          currentUser.students.push(studentData);
+        }
+        
+        loadStudentsTable();
+        closeFacultyStudentModal();
+        showFlash(editingStudentId ? 'Student updated successfully' : 'Student added successfully');
+      };
+
+      // Faculty: Edit Student
+      window.editStudent = function(studentId) {
+        const student = currentUser.students.find(s => s.id === studentId);
+        if (student) {
+          editingStudentId = studentId;
+          document.getElementById('facultyStudentModalTitle').textContent = 'Edit Student';
+          document.getElementById('facultyStudentId').value = student.id;
+          document.getElementById('facultyStudentName').value = student.name;
+          document.getElementById('facultyStudentEmail').value = student.email;
+          document.getElementById('facultyStudentPhone').value = student.phone;
+          document.getElementById('facultyStudentSGPA').value = student.sgpa;
+          document.getElementById('facultyStudentAttendance').value = student.attendance;
+          
+          // Populate course dropdown
+          const courseSelect = document.getElementById('facultyStudentCourse');
+          courseSelect.innerHTML = '<option value="">Select Course</option>';
+          currentUser.courses.forEach(course => {
+            const option = document.createElement('option');
+            option.value = course.code;
+            option.textContent = course.code + ' - ' + course.name;
+            if (course.code === student.course) {
+              option.selected = true;
+            }
+            courseSelect.appendChild(option);
+          });
+          
+          document.getElementById('facultyStudentModal').classList.add('active');
+        }
+      };
+
+      // Faculty: Delete Student
+      window.deleteStudent = function(studentId) {
+        if (confirm('Are you sure you want to delete this student?')) {
+          const index = currentUser.students.findIndex(s => s.id === studentId);
+          if (index !== -1) {
+            const student = currentUser.students[index];
+            student.deletedDate = new Date().toLocaleDateString();
+            
+            // Add to backup (max 5 records)
+            if (backupData.length >= 5) {
+              backupData.shift();
+            }
+            backupData.push(student);
+            
+            currentUser.students.splice(index, 1);
+            loadStudentsTable();
+            updateBackupTable();
+            showFlash('Student deleted successfully');
+          }
+        }
+      };
+
+      // Faculty: Restore Student
+      window.restoreStudent = function(index) {
+        if (confirm('Are you sure you want to restore this student?')) {
+          const student = backupData[index];
+          delete student.deletedDate;
+          currentUser.students.push(student);
+          backupData.splice(index, 1);
+          
+          loadStudentsTable();
+          updateBackupTable();
+          showFlash('Student restored successfully');
+        }
+      };
+
+      // Faculty: Clear Backup
+      document.getElementById('clearBackupBtn').addEventListener('click', function() {
+        if (confirm('Are you sure you want to clear all recovery data?')) {
+          backupData = [];
+          updateBackupTable();
+          showFlash('Recovery data cleared');
+        }
+      });
+
+      // Faculty: Add Grade button
+      document.getElementById('addGradeBtn').addEventListener('click', function() {
+        currentEditingGradeStudent = null;
+        document.getElementById('gradeModalTitle').textContent = 'Add Grade';
+        document.getElementById('gradeStudentId').value = '';
+        document.getElementById('gradeStudentName').value = '';
+        document.getElementById('gradeMidTerm').value = '';
+        document.getElementById('gradeEndTerm').value = '';
+        document.getElementById('gradeAssignment').value = '';
+        
+        // Populate course dropdown
+        const courseSelect = document.getElementById('gradeCourse');
+        courseSelect.innerHTML = '<option value="">Select Course</option>';
+        currentUser.courses.forEach(course => {
+          const option = document.createElement('option');
+          option.value = course.code;
+          option.textContent = course.code + ' - ' + course.name;
+          courseSelect.appendChild(option);
+        });
+        
+        document.getElementById('gradeModal').classList.add('active');
+      });
+
+      // Faculty: Save Grade
+      window.saveGrade = function() {
+        const studentId = document.getElementById('gradeStudentId').value.trim();
+        const studentName = document.getElementById('gradeStudentName').value.trim();
+        const course = document.getElementById('gradeCourse').value;
+        const midTerm = document.getElementById('gradeMidTerm').value;
+        const endTerm = document.getElementById('gradeEndTerm').value;
+        const assignment = document.getElementById('gradeAssignment').value;
+        
+        if (!studentId || !studentName || !course) {
+          showFlash('Please fill all required fields', true);
+          return;
+        }
+        
+        const total = (parseInt(midTerm) || 0) + (parseInt(endTerm) || 0) + (parseInt(assignment) || 0);
+        const percentage = Math.floor((total / 120) * 100);
+        const grade = getGrade(percentage);
+        
+        const gradeData = {
+          studentId: studentId,
+          studentName: studentName,
+          course: course,
+          midTerm: midTerm || '-',
+          endTerm: endTerm || '-',
+          assignment: assignment || '-',
+          total: total || '-',
+          grade: grade,
+          percentage: percentage
+        };
+        
+        if (currentEditingGradeStudent) {
+          const index = currentUser.gradebook.findIndex(g => g.studentId === currentEditingGradeStudent && g.course === course);
+          if (index !== -1) {
+            currentUser.gradebook[index] = gradeData;
+          } else {
+            currentUser.gradebook.push(gradeData);
+          }
+        } else {
+          currentUser.gradebook.push(gradeData);
+        }
+        
+        loadGradebook();
+        closeGradeModal();
+        showFlash('Grade saved successfully');
+      };
+
+      // Faculty: Edit Grade
+      window.editGrade = function(studentId) {
+        const grade = currentUser.gradebook.find(g => g.studentId === studentId);
+        if (grade) {
+          currentEditingGradeStudent = studentId;
+          document.getElementById('gradeModalTitle').textContent = 'Edit Grade';
+          document.getElementById('gradeStudentId').value = grade.studentId;
+          document.getElementById('gradeStudentName').value = grade.studentName;
+          document.getElementById('gradeMidTerm').value = grade.midTerm !== '-' ? grade.midTerm : '';
+          document.getElementById('gradeEndTerm').value = grade.endTerm !== '-' ? grade.endTerm : '';
+          document.getElementById('gradeAssignment').value = grade.assignment !== '-' ? grade.assignment : '';
+          
+          // Populate course dropdown
+          const courseSelect = document.getElementById('gradeCourse');
+          courseSelect.innerHTML = '<option value="">Select Course</option>';
+          currentUser.courses.forEach(course => {
+            const option = document.createElement('option');
+            option.value = course.code;
+            option.textContent = course.code + ' - ' + course.name;
+            if (course.code === grade.course) {
+              option.selected = true;
+            }
+            courseSelect.appendChild(option);
+          });
+          
+          document.getElementById('gradeModal').classList.add('active');
+        }
+      };
+
+      // Faculty: Add Attendance button
+      document.getElementById('addAttendanceBtn').addEventListener('click', function() {
+        currentEditingAttendanceStudent = null;
+        document.getElementById('attendanceModalTitle').textContent = 'Add Attendance';
+        document.getElementById('attendanceStudentId').value = '';
+        document.getElementById('attendanceStudentName').value = '';
+        document.getElementById('attendanceDateModal').value = new Date().toISOString().split('T')[0];
+        document.getElementById('attendanceStatus').value = 'Present';
+        
+        // Populate course dropdown
+        const courseSelect = document.getElementById('attendanceCourseModal');
+        courseSelect.innerHTML = '<option value="">Select Course</option>';
+        currentUser.courses.forEach(course => {
+          const option = document.createElement('option');
+          option.value = course.code;
+          option.textContent = course.code + ' - ' + course.name;
+          courseSelect.appendChild(option);
+        });
+        
+        document.getElementById('attendanceModal').classList.add('active');
+      });
+
+      // Faculty: Save Attendance
+      window.saveAttendance = function() {
+        const studentId = document.getElementById('attendanceStudentId').value.trim();
+        const studentName = document.getElementById('attendanceStudentName').value.trim();
+        const date = document.getElementById('attendanceDateModal').value;
+        const course = document.getElementById('attendanceCourseModal').value;
+        const status = document.getElementById('attendanceStatus').value;
+        
+        if (!studentId || !studentName || !course || !date) {
+          showFlash('Please fill all required fields', true);
+          return;
+        }
+        
+        const attendanceData = {
+          studentId: studentId,
+          studentName: studentName,
+          date: date,
+          course: course,
+          status: status
+        };
+        
+        if (currentEditingAttendanceStudent) {
+          const index = currentUser.attendance.findIndex(a => a.studentId === currentEditingAttendanceStudent && a.date === date && a.course === course);
+          if (index !== -1) {
+            currentUser.attendance[index] = attendanceData;
+          } else {
+            currentUser.attendance.push(attendanceData);
+          }
+        } else {
+          currentUser.attendance.push(attendanceData);
+        }
+        
+        loadAttendanceRecords();
+        closeAttendanceModal();
+        showFlash('Attendance saved successfully');
+      };
+
+      // Faculty: Edit Attendance
+      window.editAttendance = function(studentId, date) {
+        const attendance = currentUser.attendance.find(a => a.studentId === studentId && a.date === date);
+        if (attendance) {
+          currentEditingAttendanceStudent = studentId;
+          document.getElementById('attendanceModalTitle').textContent = 'Edit Attendance';
+          document.getElementById('attendanceStudentId').value = attendance.studentId;
+          document.getElementById('attendanceStudentName').value = attendance.studentName;
+          document.getElementById('attendanceDateModal').value = attendance.date;
+          document.getElementById('attendanceStatus').value = attendance.status;
+          
+          // Populate course dropdown
+          const courseSelect = document.getElementById('attendanceCourseModal');
+          courseSelect.innerHTML = '<option value="">Select Course</option>';
+          currentUser.courses.forEach(course => {
+            const option = document.createElement('option');
+            option.value = course.code;
+            option.textContent = course.code + ' - ' + course.name;
+            if (course.code === attendance.course) {
+              option.selected = true;
+            }
+            courseSelect.appendChild(option);
+          });
+          
+          document.getElementById('attendanceModal').classList.add('active');
+        }
+      };
+
+      // Faculty: Add Exam Result button
+      document.getElementById('addExamResultBtn').addEventListener('click', function() {
+        currentEditingExamStudent = null;
+        document.getElementById('examResultModalTitle').textContent = 'Add Exam Result';
+        document.getElementById('examStudentId').value = '';
+        document.getElementById('examStudentName').value = '';
+        document.getElementById('examMaxMarks').value = '';
+        document.getElementById('examObtainedMarks').value = '';
+        
+        // Populate course dropdown
+        const courseSelect = document.getElementById('examCourse');
+        courseSelect.innerHTML = '<option value="">Select Course</option>';
+        currentUser.courses.forEach(course => {
+          const option = document.createElement('option');
+          option.value = course.code;
+          option.textContent = course.code + ' - ' + course.name;
+          courseSelect.appendChild(option);
+        });
+        
+        document.getElementById('examResultModal').classList.add('active');
+      });
+
+      // Faculty: Save Exam Result
+      window.saveExamResult = function() {
+        const studentId = document.getElementById('examStudentId').value.trim();
+        const studentName = document.getElementById('examStudentName').value.trim();
+        const course = document.getElementById('examCourse').value;
+        const examType = document.getElementById('examType').value;
+        const maxMarks = parseInt(document.getElementById('examMaxMarks').value);
+        const obtainedMarks = parseInt(document.getElementById('examObtainedMarks').value);
+        
+        if (!studentId || !studentName || !course || !maxMarks || !obtainedMarks) {
+          showFlash('Please fill all required fields', true);
+          return;
+        }
+        
+        const percentage = Math.floor((obtainedMarks / maxMarks) * 100);
+        const grade = getGrade(percentage);
+        
+        const resultData = {
+          studentId: studentId,
+          studentName: studentName,
+          course: course,
+          examType: examType,
+          maxMarks: maxMarks,
+          obtainedMarks: obtainedMarks,
+          percentage: percentage,
+          grade: grade
+        };
+        
+        if (currentEditingExamStudent) {
+          const index = currentUser.examResults.findIndex(e => e.studentId === currentEditingExamStudent && e.course === course && e.examType === examType);
+          if (index !== -1) {
+            currentUser.examResults[index] = resultData;
+          } else {
+            currentUser.examResults.push(resultData);
+          }
+        } else {
+          currentUser.examResults.push(resultData);
+        }
+        
+        loadExamResults();
+        closeExamResultModal();
+        showFlash('Exam result saved successfully');
+      };
+
+      // Faculty: Edit Exam Result
+      window.editExamResult = function(studentId) {
+        const result = currentUser.examResults.find(e => e.studentId === studentId);
+        if (result) {
+          currentEditingExamStudent = studentId;
+          document.getElementById('examResultModalTitle').textContent = 'Edit Exam Result';
+          document.getElementById('examStudentId').value = result.studentId;
+          document.getElementById('examStudentName').value = result.studentName;
+          document.getElementById('examMaxMarks').value = result.maxMarks;
+          document.getElementById('examObtainedMarks').value = result.obtainedMarks;
+          
+          // Populate course dropdown
+          const courseSelect = document.getElementById('examCourse');
+          courseSelect.innerHTML = '<option value="">Select Course</option>';
+          currentUser.courses.forEach(course => {
+            const option = document.createElement('option');
+            option.value = course.code;
+            option.textContent = course.code + ' - ' + course.name;
+            if (course.code === result.course) {
+              option.selected = true;
+            }
+            courseSelect.appendChild(option);
+          });
+          
+          // Set exam type
+          const examTypeSelect = document.getElementById('examType');
+          for (let i = 0; i < examTypeSelect.options.length; i++) {
+            if (examTypeSelect.options[i].value === result.examType) {
+              examTypeSelect.selectedIndex = i;
+              break;
+            }
+          }
+          
+          document.getElementById('examResultModal').classList.add('active');
+        }
+      };
+
+      // Faculty: Refresh buttons
+      document.getElementById('refreshStudentsBtn').addEventListener('click', function() {
+        loadStudentsTable();
+        showFlash('Student data refreshed');
+      });
+
+      document.getElementById('refreshScheduleBtn').addEventListener('click', function() {
+        loadExamSchedules();
+        showFlash('Exam schedule refreshed');
+      });
+
+      // Faculty: Export Results
+      document.getElementById('exportResultsBtn').addEventListener('click', function() {
+        let csvContent = "Student ID,Student Name,Course,Exam Type,Max Marks,Obtained Marks,Percentage,Grade\n";
+        
+        currentUser.examResults.forEach(result => {
+          csvContent += `${result.studentId},${result.studentName},${result.course},${result.examType},${result.maxMarks},${result.obtainedMarks},${result.percentage}%,${result.grade}\n`;
+        });
+        
+        const blob = new Blob([csvContent], { type: 'text/csv' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'exam_results.csv';
+        a.click();
+        window.URL.revokeObjectURL(url);
+        
+        showFlash('Results exported successfully');
+      });
+
+      // Placeholder functions for academic history editing
+      window.editSemesterData = function() {
+        showFlash('Edit functionality would be implemented here');
+      };
+
+      window.saveSemesterData = function() {
+        showFlash('Save functionality would be implemented here');
+      };
+
+      window.saveSemesterModalData = function() {
+        showFlash('Save modal functionality would be implemented here');
+      };
+
+      // Modal close on outside click
+      document.querySelectorAll('.modal').forEach(modal => {
+        modal.addEventListener('click', function(e) {
+          if (e.target === this) {
+            this.classList.remove('active');
+          }
+        });
+      });
+
+      // Set today's date as default for attendance date
+      document.getElementById('attendanceDate').value = new Date().toISOString().split('T')[0];
+    });
+  </script>
+</body>
+</html>
